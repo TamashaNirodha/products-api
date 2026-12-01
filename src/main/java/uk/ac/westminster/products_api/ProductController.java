@@ -1,53 +1,48 @@
 package uk.ac.westminster.products_api;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
-import java.util.Optional;
 
-// @RestController marks this class as a web controller handling HTTP requests
-// @RequestMapping("/products") sets the base URL path for all endpoints in this class
+// @RestController marks this class as a web layer bean that handles HTTP requests and returns JSON
 @RestController
 @RequestMapping("/products")
 public class ProductController {
 
-    // Spring automatically creates the ProductService and hands it over here
-    @Autowired
-    private ProductService productService;
+    // final means this reference is assigned once during construction and cannot be reassigned
+    private final ProductService productService;
 
-    // GET /products - Returns the full list of products
+    // Spring sees a single constructor and injects the ProductService bean automatically (no @Autowired needed)
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
+
+    // GET /products - Delegates fetching all products to the service layer
     @GetMapping
     public List<Product> getAllProducts() {
         return productService.getAllProducts();
     }
 
-    // GET /products/{id} - Fetches a single product by its ID from the URL path
+    // GET /products/{id} - Reads {id} from the URL path and asks the service for one product
     @GetMapping("/{id}")
     public Product getProductById(@PathVariable Long id) {
         return productService.getProductById(id).orElse(null);
     }
 
-    // POST /products - Creates a new product from incoming JSON request body
+    // POST /products - Converts incoming JSON into a Product object and passes it to the service
     @PostMapping
-    public Product addProduct(@RequestBody DigitalProduct product) {
+    public Product addProduct(@RequestBody Product product) {
         return productService.addProduct(product);
     }
-    // This is a temporary fix
 
-    // DELETE /products/{id} - Removes a product by its ID
+    // DELETE /products/{id} - Asks the service to remove the product matching id
     @DeleteMapping("/{id}")
     public void deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
     }
 
-    // GET /products/search?name=... - Searches for products matching a partial name
+    // GET /products/search?name=... - Reads the "name" query parameter after '?'
     @GetMapping("/search")
     public List<Product> search(@RequestParam String name) {
         return productService.findByName(name);
-    }
-
-    @GetMapping("/products/summaries")
-    public List<String> getSummaries() {
-        return productService.getAllSummaries();
     }
 }
