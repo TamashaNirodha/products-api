@@ -36,10 +36,11 @@ public class PhysicalProduct extends Product implements Discountable{
     }
 
     @Override
-    public void applyDiscount(double rate) {
+    public double applyDiscount(double rate) {
         double capped = Math.min(rate, 0.20);
         this.discountedPrice = getPrice() * (1 - capped);
 
+        return capped;
     }
 
     @Override

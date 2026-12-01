@@ -37,9 +37,15 @@ public class DigitalProduct extends Product implements Discountable{
     }
 
     @Override
-    public void applyDiscount(double rate) {
-        this.discountedPrice = getPrice() * (1 - rate);
+    public double applyDiscount(double rate) {
+        // Reject discount rates outside the allowed 0% to 20% range
+        if (rate < 0 || rate > 0.20) {
+            throw new IllegalArgumentException("Discount must be between 0 and 20%");
+        }
 
+        // Calculate and store the discounted price, then return it
+        this.discountedPrice = getPrice() * (1 - rate);
+        return this.discountedPrice;
     }
 
     @Override
